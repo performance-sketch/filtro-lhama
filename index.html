@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Filtro Lhama</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#cena{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#cena.espelho{transform:scaleX(-1)}
+.tela{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;background:radial-gradient(circle at 50% 30%,#3a2c20,#0d0a08 70%)}
+.tela[hidden]{display:none}
+.tela h1{font-size:34px;font-weight:800}
+.tela p{color:#d8c9b4;max-width:340px;line-height:1.4}
+.emoji{font-size:84px}
+button,.botao{font:inherit;border:0;border-radius:999px;padding:15px 28px;font-size:17px;font-weight:700;background:#f3e6d0;color:#2a1d14;cursor:pointer}
+.botao.sec{background:rgba(255,255,255,.14);color:#fff}
+#barra{position:fixed;left:0;right:0;bottom:0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between}
+#barra[hidden]{display:none}
+#disparo{width:78px;height:78px;border-radius:50%;padding:0;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35)}
+.lado{width:56px;height:56px;border-radius:50%;padding:0;font-size:22px;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center}
+#aviso{position:fixed;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:9px 16px;border-radius:999px;font-size:14px;white-space:nowrap}
+#aviso[hidden]{display:none}
+#previa{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#previa[hidden]{display:none}
+#previa img{max-width:100%;max-height:calc(100% - 90px);border-radius:18px}
+#previa .acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+</style>
+</head>
+<body>
+<canvas id="cena"></canvas>
+
+<div class="tela" id="inicio">
+  <div class="emoji">🦙</div>
+  <h1>Filtro Lhama</h1>
+  <p>Vire uma lhama! Permita o uso da câmera, encaixe o rosto na tela e tire sua foto.</p>
+  <button id="abrir">Abrir câmera</button>
+  <label class="botao sec">Usar uma foto<input id="arquivo" type="file" accept="image/*" hidden></label>
+</div>
+
+<div id="aviso" hidden></div>
+
+<div id="barra" hidden>
+  <label class="lado" title="Usar uma foto">🖼️<input id="arquivo2" type="file" accept="image/*" hidden></label>
+  <button id="disparo" aria-label="Tirar foto"></button>
+  <button class="lado" id="trocar" title="Trocar câmera">🔄</button>
+</div>
+
+<div id="previa" hidden>
+  <img id="foto" alt="Sua foto de lhama">
+  <div class="acoes">
+    <button id="compartilhar">Compartilhar</button>
+    <a class="botao sec" id="baixar" download="lhama.jpg">Baixar</a>
+    <button class="botao sec" id="voltar">Voltar</button>
+  </div>
+</div>
+<div id="flash"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
