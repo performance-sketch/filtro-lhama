@@ -39,9 +39,9 @@ function pintaLhama() {
   const g = c.getContext('2d'), r = rnd(7);
   const centro = uvPx(6);
   // base de pelo creme, mais escura nas bordas
-  g.fillStyle = '#efe0c6'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#d6b892'; g.fillRect(0, 0, S, S);
   let gr = g.createRadialGradient(centro[0], centro[1] + 60, 60, centro[0], centro[1] + 60, S * 0.6);
-  gr.addColorStop(0, 'rgba(255,248,236,.55)'); gr.addColorStop(1, 'rgba(160,120,80,.55)');
+  gr.addColorStop(0, 'rgba(240,222,196,.45)'); gr.addColorStop(1, 'rgba(150,110,72,.4)');
   g.fillStyle = gr; g.fillRect(0, 0, S, S);
   // fios de pelo
   const fios = (n, x0, y0, rx, ry, cores, comp, larg) => {
@@ -55,11 +55,11 @@ function pintaLhama() {
     }
   };
   g.lineCap = 'round';
-  fios(14000, S / 2, S / 2, S * 0.75, S * 0.75, ['rgba(255,250,240,.45)', 'rgba(196,160,118,.40)', 'rgba(150,112,76,.30)', 'rgba(255,255,255,.35)'], 16, 2.2);
+  fios(14000, S / 2, S / 2, S * 0.75, S * 0.75, ['rgba(240,225,200,.40)', 'rgba(176,138,96,.45)', 'rgba(128,92,60,.35)', 'rgba(250,240,222,.30)'], 16, 2.2);
   // focinho claro
   const nz = uvPx(4), lb = uvPx(14), fx = (nz[0] + lb[0]) / 2, fy = (nz[1] + lb[1]) / 2 + 4;
   gr = g.createRadialGradient(fx, fy, 20, fx, fy, 210);
-  gr.addColorStop(0, 'rgba(255,251,244,1)'); gr.addColorStop(0.65, 'rgba(252,244,230,.95)'); gr.addColorStop(1, 'rgba(252,244,230,0)');
+  gr.addColorStop(0, 'rgba(246,234,214,1)'); gr.addColorStop(0.65, 'rgba(238,222,196,.95)'); gr.addColorStop(1, 'rgba(238,222,196,0)');
   g.fillStyle = gr; g.beginPath(); g.ellipse(fx, fy, 215, 205, 0, 0, Math.PI * 2); g.fill();
   fios(2500, fx, fy, 160, 150, ['rgba(255,255,255,.5)', 'rgba(220,200,175,.35)'], 9, 1.6);
   // bochechas rosadas
@@ -149,22 +149,53 @@ const pelo = c => new THREE.MeshStandardMaterial({ color: c, roughness: 1, map: 
 function orelha(lado) {
   const o = new THREE.Group();
   // orelha de lhama: comprida, estreita e em curva (banana), pelo creme e miolo bege
-  const fora = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), pelo(0xeadbc0)); fora.scale.set(0.095, 0.36, 0.06); fora.position.y = 0.34;
-  const dentro = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), pelo(0xb8946f)); dentro.scale.set(0.05, 0.27, 0.02); dentro.position.set(0, 0.33, 0.042);
+  const fora = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), pelo(0xcfb08a)); fora.scale.set(0.095, 0.36, 0.06); fora.position.y = 0.34;
+  const dentro = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), pelo(0x9c7656)); dentro.scale.set(0.05, 0.27, 0.02); dentro.position.set(0, 0.33, 0.042);
   const ponta = new THREE.Group(); ponta.add(fora, dentro); ponta.rotation.z = 0.18 * lado;
-  o.add(ponta); o.position.set(0.36 * lado, 0.5, -0.1); o.rotation.set(-0.2, 0.3 * lado, -0.42 * lado);
+  o.add(ponta); o.position.set(0.42 * lado, 0.66, -0.38); o.rotation.set(-0.2, 0.3 * lado, -0.42 * lado);
   return o;
 }
 cabeca.add(orelha(-1), orelha(1));
 const topete = new THREE.Group(), rt = rnd(3);
 for (let k = 0; k < 44; k++) {
-  const b = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), pelo([0xf7eedf, 0xefe2cb, 0xfffaf0, 0xe6d4b6][k % 4]));
+  const b = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), pelo([0xe2cba8, 0xd6bb94, 0xeadbc0, 0xcdb08a][k % 4]));
   const s = 0.08 + rt() * 0.07; b.scale.setScalar(s);
   const a = rt() * Math.PI * 2, d = Math.sqrt(rt());
-  b.position.set(Math.cos(a) * 0.36 * d, 0.58 + Math.sin(a) * 0.13 * d + rt() * 0.05, -0.04 + rt() * 0.1 - d * 0.08);
+  b.position.set(Math.cos(a) * 0.34 * d, 0.74 + Math.sin(a) * 0.12 * d + rt() * 0.05, -0.2 + rt() * 0.14 - d * 0.08);
   topete.add(b);
 }
 cabeca.add(topete);
+
+// cabeça inteira: volume de pelo atrás da máscara (cobre cabelo, orelhas e laterais ao virar)
+const COR_CABECA = 0xbf9c74;
+const cranio = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), pelo(COR_CABECA));
+cranio.scale.set(0.7, 0.82, 0.68); cranio.position.set(0, 0.1, -0.52); cranio.renderOrder = 1;
+cabeca.add(cranio);
+// a máscara fica sempre por cima do volume da cabeça
+mascara.renderOrder = 2; mascara.material.depthTest = false;
+cabeca.children.forEach(o => { if (o !== cranio) o.traverse(m => m.renderOrder = 3); });
+
+// olhos da pessoa: recortes do vídeo desenhados por cima de tudo, para os olhos sempre aparecerem
+function remendoOlho(contorno) {
+  const g = new THREE.BufferGeometry(), n = contorno.length + 1;
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  const ix = []; for (let k = 1; k <= contorno.length; k++) ix.push(0, k, k % contorno.length + 1); g.setIndex(ix);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ toneMapped: false, depthTest: false, transparent: true, side: THREE.DoubleSide }));
+  m.renderOrder = 10; m.frustumCulled = false; m.userData.contorno = contorno; scene.add(m); return m;
+}
+const remendos = [remendoOlho(OLHO_E), remendoOlho(OLHO_D)];
+function atualizaOlhos(Q) {
+  for (const m of remendos) {
+    const c = m.userData.contorno, P_ = m.geometry.attributes.position.array, U = m.geometry.attributes.uv.array;
+    let cx = 0, cy = 0; c.forEach(i => { cx += Q[i].x; cy += Q[i].y; }); cx /= c.length; cy /= c.length;
+    const pts = [[cx, cy], ...c.map(i => [cx + (Q[i].x - cx) * 1.06, cy + (Q[i].y - cy) * 1.06])];
+    pts.forEach(([x, y], k) => { P_[k * 3] = x; P_[k * 3 + 1] = y; P_[k * 3 + 2] = 0; U[k * 2] = x / W; U[k * 2 + 1] = 1 + y / H; });
+    m.geometry.attributes.position.needsUpdate = m.geometry.attributes.uv.needsUpdate = true;
+    m.material.map = fundoMat.map; m.material.needsUpdate = !m.material.map || m.material.map !== m.userData.ultimoMapa; m.userData.ultimoMapa = m.material.map;
+    m.visible = true;
+  }
+}
 
 // ---------- encaixe no rosto a cada quadro ----------
 const v3 = () => new THREE.Vector3();
@@ -197,14 +228,15 @@ function encaixa(lm) {
   geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
   base.makeBasis(dir, cima, frente); base.setPosition(ctr);
   cabeca.matrixAutoUpdate = false; cabeca.matrix.copy(base).multiply(new THREE.Matrix4().makeScale(larg, larg, larg));
+  atualizaOlhos(Q);
   mascara.visible = cabeca.visible = true;
 }
 
 // ---------- fonte (câmera ou foto) e detecção ----------
-let detector, fonte = null, fonteEhVideo = false, usarFrontal = true, stream = null, ultimoTs = 0;
+let ultimoRosto = 0, detector, fonte = null, fonteEhVideo = false, usarFrontal = true, stream = null, ultimoTs = 0;
 async function criaDetector() {
   const arquivos = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-  const op = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 1 });
+  const op = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 1, minFaceDetectionConfidence: 0.3, minFacePresenceConfidence: 0.3, minTrackingConfidence: 0.3 });
   try { if (param('cpu')) throw 0; detector = await FaceLandmarker.createFromOptions(arquivos, op('GPU')); }
   catch { detector = await FaceLandmarker.createFromOptions(arquivos, op('CPU')); }
 }
@@ -251,12 +283,13 @@ function quadro() {
   if (detector) {
     const ts = Math.max(performance.now(), ultimoTs + 1); ultimoTs = ts;
     const res = detector.detectForVideo(fonte, ts);
-    if (res.faceLandmarks && res.faceLandmarks.length) { encaixa(res.faceLandmarks[0]); aviso(''); }
-    else { mascara.visible = cabeca.visible = false; temSuave = false; if (fonteEhVideo) aviso('Mostre o rosto para a câmera 🦙'); else aviso('Não achei um rosto nessa foto'); }
+    if (res.faceLandmarks && res.faceLandmarks.length) { encaixa(res.faceLandmarks[0]); aviso(''); ultimoRosto = performance.now(); }
+    else if (performance.now() - ultimoRosto < 700) { /* perdeu o rosto por instantes (virada de cabeça): mantém a lhama no lugar */ }
+    else { remendos.forEach(m => m.visible = false); mascara.visible = cabeca.visible = false; temSuave = false; if (fonteEhVideo) aviso('Mostre o rosto para a câmera 🦙'); else aviso('Não achei um rosto nessa foto'); }
   }
   renderer.render(scene, camera);
 }
-mascara.visible = cabeca.visible = false;
+mascara.visible = cabeca.visible = false; remendos.forEach(m => m.visible = false);
 requestAnimationFrame(quadro);
 
 // ---------- foto (recorte 9:16 para Stories, igual ao que aparece na tela) ----------
