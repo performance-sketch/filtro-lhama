@@ -66,7 +66,7 @@ function remendoOlho(contorno) {
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   const ix = []; for (let k = 1; k <= contorno.length; k++) ix.push(0, k, k % contorno.length + 1); g.setIndex(ix);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ toneMapped: false, depthTest: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ toneMapped: false, depthTest: false, transparent: true, side: THREE.DoubleSide }));
   m.renderOrder = 10; m.frustumCulled = false; m.userData.contorno = contorno; scene.add(m); return m;
 }
 const remendos = [remendoOlho(OLHO_E), remendoOlho(OLHO_D)];
@@ -80,7 +80,31 @@ function atualizaOlhos(Q) {
     if (m.material.map !== fundoMat.map) { m.material.map = fundoMat.map; m.material.needsUpdate = true; }
   }
 }
-const mostra = v => { mascara.visible = cabeca.visible = v; remendos.forEach(m => m.visible = v); };
+// boca da lhama: quando a pessoa abre a boca, aparece o interior (escuro, com língua) no contorno interno dos lábios
+const texBoca = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  let gr = g.createRadialGradient(128, 110, 10, 128, 128, 150); gr.addColorStop(0, '#5a1f24'); gr.addColorStop(1, '#240b0e');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  gr = g.createRadialGradient(128, 250, 10, 128, 240, 120); gr.addColorStop(0, '#e38c95'); gr.addColorStop(0.7, '#c76874'); gr.addColorStop(1, 'rgba(199,104,116,0)');
+  g.fillStyle = gr; g.beginPath(); g.ellipse(128, 240, 110, 80, 0, 0, Math.PI * 2); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const bocaGeo = new THREE.BufferGeometry();
+bocaGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((BOCA.length + 1) * 3), 3));
+bocaGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((BOCA.length + 1) * 2), 2));
+{ const ix = []; for (let k = 1; k <= BOCA.length; k++) ix.push(0, k, k % BOCA.length + 1); bocaGeo.setIndex(ix); }
+const boca = new THREE.Mesh(bocaGeo, new THREE.MeshBasicMaterial({ map: texBoca, toneMapped: false, depthTest: false, transparent: true, side: THREE.DoubleSide }));
+boca.renderOrder = 5; boca.frustumCulled = false; scene.add(boca);
+function atualizaBoca(Q) {
+  const P_ = bocaGeo.attributes.position.array, U = bocaGeo.attributes.uv.array;
+  let cx = 0, cy = 0; BOCA.forEach(i => { cx += Q[i].x; cy += Q[i].y; }); cx /= BOCA.length; cy /= BOCA.length;
+  const pts = [[cx, cy], ...BOCA.map(i => [cx + (Q[i].x - cx) * 1.08, cy + (Q[i].y - cy) * 1.15])];
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  pts.forEach(([x, y], k) => { P_[k * 3] = x; P_[k * 3 + 1] = y; P_[k * 3 + 2] = 0; U[k * 2] = (x - x0) / (x1 - x0 || 1); U[k * 2 + 1] = (y - y0) / (y1 - y0 || 1); });
+  bocaGeo.attributes.position.needsUpdate = bocaGeo.attributes.uv.needsUpdate = true;
+}
+const mostra = v => { mascara.visible = cabeca.visible = boca.visible = v; remendos.forEach(m => m.visible = v); };
 mostra(false);
 
 // ---------- encaixe a cada quadro ----------
@@ -107,6 +131,7 @@ function encaixa(lm) {
   base.makeBasis(dir, cima, frente); base.setPosition(ctr);
   cabeca.matrixAutoUpdate = false; cabeca.matrix.copy(base).multiply(escala.makeScale(larg, larg, larg));
   atualizaOlhos(Q);
+  atualizaBoca(Q);
   mostra(true);
 }
 
