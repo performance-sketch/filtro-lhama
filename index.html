@@ -27,8 +27,11 @@ button,.botao{font:inherit;border:0;border-radius:999px;padding:15px 28px;font-s
 #previa[hidden]{display:none}
 #previa img{max-width:100%;max-height:calc(100% - 90px);border-radius:18px}
 #previa .acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#estilo{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;padding:10px 16px;font-size:15px;background:rgba(0,0,0,.5);color:#fff}
-#estilo[hidden]{display:none}
+/* modo OBS (?obs=1): só a imagem, sem botões nem cursor */
+body.obs #inicio,body.obs #barra,body.obs #aviso{display:none!important}
+body.obs{cursor:none}
+#obsErro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:60px;text-align:center;font-size:28px;line-height:1.4;background:#1a120c}
+#obsErro[hidden]{display:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 </style>
 </head>
@@ -44,7 +47,7 @@ button,.botao{font:inherit;border:0;border-radius:999px;padding:15px 28px;font-s
 </div>
 
 <div id="aviso" hidden></div>
-<button id="estilo" class="pilula" hidden>🦙 Fofa</button>
+<div id="obsErro" hidden>Sem acesso à câmera. No OBS, abra o programa pelo atalho com <b>--enable-media-stream --use-fake-ui-for-media-stream</b> e feche outros apps que usam a webcam.</div>
 
 <div id="barra" hidden>
   <label class="lado" title="Usar uma foto">🖼️<input id="arquivo2" type="file" accept="image/*" hidden></label>
@@ -63,6 +66,6 @@ button,.botao{font:inherit;border:0;border-radius:999px;padding:15px 28px;font-s
 <div id="flash"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
