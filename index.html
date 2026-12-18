@@ -27,6 +27,8 @@ button,.botao{font:inherit;border:0;border-radius:999px;padding:15px 28px;font-s
 #previa[hidden]{display:none}
 #previa img{max-width:100%;max-height:calc(100% - 90px);border-radius:18px}
 #previa .acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#estilo{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;padding:10px 16px;font-size:15px;background:rgba(0,0,0,.5);color:#fff}
+#estilo[hidden]{display:none}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 </style>
 </head>
@@ -42,6 +44,7 @@ button,.botao{font:inherit;border:0;border-radius:999px;padding:15px 28px;font-s
 </div>
 
 <div id="aviso" hidden></div>
+<button id="estilo" class="pilula" hidden>🦙 Fofa</button>
 
 <div id="barra" hidden>
   <label class="lado" title="Usar uma foto">🖼️<input id="arquivo2" type="file" accept="image/*" hidden></label>
